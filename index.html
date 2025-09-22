@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Jomi360 — জমি-জমার তথ্যভিত্তিক ওয়েব অ্যাপ</title>
+  <meta name="description" content="বাংলাদেশের জমি-জমা: আইন, প্রক্রিয়া, জমির ধরন, শব্দকোষ, সচেতনতা, আপডেট, FAQ এবং স্মার্ট ক্যালকুলেটর সহ একটি স্ট্যাটিক ওয়েব অ্যাপ।" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0a0f1f;
+      --card:rgba(255,255,255,0.08);
+      --glass:rgba(255,255,255,0.12);
+      --frost:rgba(255,255,255,0.18);
+      --text:#e7eaf4;
+      --muted:#b8bfd6;
+      --accent:#7c5cff;
+      --accent-2:#3dd6d0;
+      --accent-3:#f5a524;
+      --accent-4:#2ecc71;
+      --danger:#ff5470;
+      --shadow: 0 20px 60px rgba(0,0,0,0.45);
+      --blur: 14px;
+      --radius: 18px;
+      --radius-lg: 26px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:'Noto Sans Bengali', system-ui, -apple-system, Segoe UI, Roboto, Arial;
+      color:var(--text);
+      background:
+        radial-gradient(1200px 700px at 10% -10%, rgba(124,92,255,0.18), transparent),
+        radial-gradient(1000px 600px at 90% 10%, rgba(61,214,208,0.14), transparent),
+        linear-gradient(180deg, #090d1a 0%, #0a0f1f 100%);
+      background-attachment: fixed;
+    }
+    a{color:var(--accent-2); text-decoration:none}
+    a:hover{text-decoration:underline}
+
+    header{
+      position:sticky; top:0; z-index:100;
+      backdrop-filter: blur(var(--blur));
+      background:linear-gradient(0deg, rgba(10,15,30,0.25), rgba(10,15,30,0.45));
+      border-bottom:1px solid rgba(255,255,255,0.08);
+    }
+    .nav{
+      max-width:1180px; margin:0 auto; padding:14px 22px;
+      display:flex; align-items:center; gap:18px;
+    }
+    .brand{display:flex; align-items:center; gap:12px; font-weight:800; letter-spacing:.2px}
+    .logo{
+      width:40px; height:40px; border-radius:12px;
+      background:linear-gradient(135deg, var(--accent), var(--accent-2));
+      box-shadow: var(--shadow);
+    }
+    .tabs{margin-left:auto; display:flex; gap:8px; flex-wrap:wrap}
+    .tab{
+      padding:10px 14px; border-radius:999px; color:var(--muted);
+      background:transparent; border:1px solid rgba(255,255,255,0.12);
+      cursor:pointer; transition:.2s;
+    }
+    .tab.active, .tab:hover{color:var(--text); background:var(--glass); border-color:rgba(255,255,255,0.22)}
+
+    .wrap{max-width:1180px; margin:28px auto; padding:0 22px 80px}
+
+    .hero{
+      margin-top:24px; padding:28px;
+      background:linear-gradient(180deg, rgba(255,255,255,0.09), rgba(255,255,255,0.06));
+      border:1px solid rgba(255,255,255,0.12);
+      border-radius:var(--radius-lg);
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(var(--blur));
+      display:grid; grid-template-columns: 1.2fr .8fr; gap:22px;
+    }
+    .hero h1{margin:0 0 10px; font-size:32px; letter-spacing:.3px}
+    .hero p{margin:0; color:var(--muted)}
+    .cta{margin-top:16px; display:flex; gap:10px; flex-wrap:wrap}
+    .btn{
+      border:0; cursor:pointer; padding:12px 16px; border-radius:12px; font-weight:700;
+      color:white; background:linear-gradient(135deg, var(--accent), #5a7bff);
+      box-shadow:var(--shadow);
+    }
+    .btn.ghost{background:transparent; color:var(--text); border:1px solid rgba(255,255,255,0.18)}
+
+    .section-title{
+      margin:34px 0 16px;
+      font-size:28px; font-weight:800;
+      color:#ffffff;
+      border-bottom:2px solid rgba(124,92,255,0.5);
+      padding-bottom:6px;
+    }
+    .grid{display:grid; gap:18px; grid-template-columns: repeat(12,1fr)}
+    .card{
+      grid-column: span 12;
+      background:var(--card);
+      border:1px solid rgba(255,255,255,0.16);
+      border-radius:var(--radius);
+      padding:20px;
+      box-shadow: 0 30px 80px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.05);
+      backdrop-filter: blur(16px) saturate(140%);
+      position:relative;
+      overflow:hidden;
+    }
+    .card::after{
+      content:"";
+      position:absolute; inset:0;
+      background: radial-gradient(600px 200px at 80% -10%, rgba(124,92,255,0.15), transparent);
+      pointer-events:none;
+    }
+    .card h3{margin:0 0 12px; font-size:20px; font-weight:800}
+    .muted{color:var(--muted)}
+    .pill{
+      display:inline-flex; align-items:center; gap:8px; padding:8px 12px; border-radius:999px;
+      background:rgba(255,255,255,0.08); border:1px solid rgba(255,255,255,0.16); color:var(--muted)
+    }
+    .list{display:grid; gap:10px}
+    .note{margin-top:8px; font-size:12px; color:var(--muted)}
+    .hr{height:1px; background:rgba(255,255,255,0.12); margin:12px 0}
+
+    @media(min-width:880px){
+      .hero{grid-template-columns: 1.1fr .9fr}
+      .col-6{grid-column: span 6}
+      .col-4{grid-column: span 4}
+      .col-8{grid-column: span 8}
+      .col-3{grid-column: span 3}
+    }
+
+    .badge{font-size:12px; padding:2px 8px; border-radius:999px; border:1px solid rgba(255,255,255,0.16); color:var(--muted)}
+    .icon{font-size:20px; margin-right:6px}
+
+    /* Accordion */
+    .accordion{border-top:1px solid rgba(255,255,255,0.14)}
+    .acc{border-bottom:1px solid rgba(255,255,255,0.1)}
+    .acc summary{cursor:pointer; padding:12px 4px; list-style:none; display:flex; align-items:center; justify-content:space-between; gap:10px}
+    .acc summary::-webkit-details-marker{display:none}
+    .acc .content{padding:0 0 12px 0; color:var(--muted)}
+
+    /* Table */
+    table{width:100%; border-collapse:collapse; margin-top:8px}
+    th,td{border:1px solid rgba(255,255,255,0.18); padding:10px; text-align:left}
+    th{background:rgba(255,255,255,0.08)}
+    caption{caption-side:top; text-align:left; font-weight:700; margin-bottom:6px}
+
+    /* Timeline */
+    .timeline{position:relative; padding-left:28px}
+    .timeline::before{content:""; position:absolute; left:12px; top:0; bottom:0; width:2px; background:rgba(255,255,255,0.18)}
+    .t-item{position:relative; margin:14px 0; padding-left:12px}
+    .t-item::before{
+      content:""; position:absolute; left:-4px; top:6px; width:12px; height:12px;
+      border-radius:50%; background:linear-gradient(135deg, var(--accent-2), var(--accent));
+      box-shadow:0 0 0 4px rgba(124,92,255,0.2);
+    }
+    .t-title{font-weight:700}
+    .t-desc{color:var(--muted)}
+
+    /* Calculator */
+    .calc{display:grid; gap:14px; grid-template-columns: repeat(12,1fr)}
+    .field{grid-column: span 12; display:grid; gap:6px}
+    .field label{font-size:13px; color:var(--muted)}
+    .input, select{
+      width:100%; padding:12px 12px; border-radius:12px; border:1px solid rgba(255,255,255,0.16);
+      background:rgba(255,255,255,0.08); color:var(--text); outline:none;
+    }
+    .row{display:grid; gap:12px; grid-template-columns: repeat(12,1fr)}
+    .row > *{grid-column: span 12}
+    @media(min-width:880px){
+      .field.col-6{grid-column: span 6}
+      .row .col-6{grid-column: span 6}
+      .row .col-4{grid-column: span 4}
+      .row .col-3{grid-column: span 3}
+    }
+    .result{
+      background:rgba(61,214,208,0.1);
+      border:1px solid rgba(61,214,208,0.28);
+      border-radius:16px; padding:12px;
+    }
+    .result h4{margin:0 0 6px}
+    .result .grid-2{display:grid; grid-template-columns:1fr 1fr; gap:8px}
+    .tag{font-size:12px; color:var(--muted)}
+
+    footer{
+      margin-top:30px; padding:18px; border-top:1px solid rgba(255,255,255,0.12);
+      color:var(--muted); text-align:center;
+    }
+    .source{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; justify-content:center}
+    .chip{padding:6px 10px; border-radius:999px; background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.12)}
+  </style>
+  <style>
+    /* Slow-motion scroll reveal for cards */
+    .card{
+      will-change: transform, opacity;
+      transform: translateY(30px) scale(0.994);
+      opacity: 0;
+      transition: opacity 950ms cubic-bezier(.16,.84,.24,1), transform 950ms cubic-bezier(.16,.84,.24,1);
+    }
+    .card.visible{
+      transform: translateY(0) scale(1);
+      opacity: 1;
+    }
+    @media (prefers-reduced-motion: reduce){
+      .card{transition:none; transform:none; opacity:1}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="nav">
+      <div class="brand">
+        <div class="logo"></div>
+        <div>Jomi360</div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-target="laws">আইন ও নিয়ম ⚖️</button>
+        <button class="tab" data-target="types">জমির ধরন 🌾</button>
+        <button class="tab" data-target="process">প্রক্রিয়া গাইড 📑</button>
+        <button class="tab" data-target="glossary">শব্দকোষ 📘</button>
+        <button class="tab" data-target="calculator">হিসাব ক্যালকুলেটর 🧾</button>
+        <button class="tab" data-target="awareness">সচেতনতা 🔒</button>
+        <button class="tab" data-target="faq">FAQ ❓</button>
+        <button class="tab" data-target="updates">আপডেট 📰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="wrap">
+    <section class="hero">
+      <div>
+        <h1>বাংলাদেশের জমি-জমা—সংক্রান্ত তথ্য</h1>
+        <p>আইন, প্রক্রিয়া, জমির ধরন, শব্দকোষ, সচেতনতা ও স্মার্ট হিসাব—সবকিছু একত্রে। স্ট্যাটিক, দ্রুত, এবং মোবাইল-ফার্স্ট।</p>
+        <div class="cta">
+          <a href="#calculator" class="btn">হিসাব ক্যালকুলেটরে যান</a>
+          <a href="#laws" class="btn ghost">আইন/প্রক্রিয়া দেখুন</a>
+        </div>
+        <p class="note">দ্রষ্টব্য: এই সাইট সাধারণ তথ্য দেয়; এটি কোনো আইনি পরামর্শ নয়। প্রয়োজনে পেশাদার আইনজীবীর সহায়তা নিন।</p>
+      </div>
+      <div class="card">
+        <h3>দ্রুত লিংক</h3>
+        <div class="list">
+          <a class="pill" href="#laws">• আইন ও নিয়ম ⚖️</a>
+          <a class="pill" href="#process">• নামজারি/রেজিস্ট্রেশন টাইমলাইন 📑</a>
+          <a class="pill" href="#types">• জমির শ্রেণিবিভাগ 🌾</a>
+          <a class="pill" href="#glossary">• শব্দকোষ 📘</a>
+          <a class="pill" href="#calculator">• ইউনিট/ফি হিসাব 🧾</a>
+          <a class="pill" href="#awareness">• প্রতারণা এড়ানোর উপায় 🔒</a>
+          <a class="pill" href="#faq">• সাধারণ প্রশ্নোত্তর ❓</a>
+          <a class="pill" href="#updates">• নতুন আইন/আপডেট 📰</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-title" id="laws">আইন ও নিয়ম ⚖️</div>
+
+    <div class="grid">
+      <!-- Laws overview card -->
+      <div class="card col-12">
+        <h3>বাংলাদেশে জমি-সম্পর্কিত প্রধান আইনসমূহের সারসংক্ষেপ</h3>
+        <p class="muted">বাংলাদেশে জমি-মালিকানা ও হস্তান্তর ব্যবস্থায় প্রধান আইনগুলোর মধ্যে রয়েছে ট্রান্সফার অফ প্রপার্টি অ্যাক্ট, ১৮৮২; রেজিস্ট্রেশন অ্যাক্ট, ১৯০৮; স্টেট অ্যাকুইজিশন অ্যান্ড টেন্যান্সি অ্যাক্ট, ১৯৫০; এবং অস্থাবর সম্পত্তি অধিগ্রহণ ও দখল আইন, ২০১৭—এগুলোর মাধ্যমে মালিকানা, হস্তান্তর, নিবন্ধন ও সরকারি জনস্বার্থে অধিগ্রহণের কাঠামো পরিচালিত হয়.</p>
+        <p class="muted">নীতিগতভাবে খাস জমির বিবর্তন ও বণ্টন নীতিমালা বিভিন্ন সময়ে হালনাগাদ হয়েছে; কৃষি ও অকৃষি খাস জমির ব্যবস্থাপনায় ১৯৯৫-এর নীতিমালাসহ একাধিক প্রক্রিয়াগত নির্দেশনা বিদ্যমান.</p>
+      </div>
+
+      <!-- Detailed law sub-cards -->
+      <div class="card col-6">
+        <h3>ট্রান্সফার অফ প্রপার্টি অ্যাক্ট, ১৮৮২</h3>
+        <p class="muted">অস্থাবর/স্থাবর সম্পত্তির হস্তান্তর, মর্টগেজ, লিজ ও গিফটের বিধান নির্ধারণ করে—দলিলগত হস্তান্তর বৈধভাবে সম্পন্ন করতে এই আইন গুরুত্বপূর্ণ.</p>
+      </div>
+      <div class="card col-6">
+        <h3>রেজিস্ট্রেশন অ্যাক্ট, ১৯০৮</h3>
+        <p class="muted">দলিল নিবন্ধনের প্রক্রিয়া ও স্বচ্ছতার জন্য বাধ্যতামূলক রেজিস্ট্রেশন কাঠামো—ক্রয়-বিক্রয় দলিল, মর্টগেজ ইত্যাদি নিবন্ধিত নথির রেকর্ড সংরক্ষণ নিশ্চিত করে.</p>
+      </div>
+      <div class="card col-6">
+        <h3>স্টেট অ্যাকুইজিশন অ্যান্ড টেন্যান্সি অ্যাক্ট, ১৯৫০</h3>
+        <p class="muted">জমিদারি প্রথা বিলোপ ও ভাড়াটিয়ার অধিকার, ভূমি ধারণসীমা ও রেকর্ড ব্যবস্থায় ভিত্তি প্রদানকারী আইন—পরবর্তী সংশোধনীসহ প্রশাসনিক রেকর্ড কাঠামো প্রভাবিত করেছে.</p>
+      </div>
+      <div class="card col-6">
+        <h3>অস্থাবর সম্পত্তি অধিগ্রহণ ও দখল আইন, ২০১৭</h3>
+        <p class="muted">জনস্বার্থে ভূমি অধিগ্রহণের ক্ষেত্রে ক্ষতিপূরণ ও প্রক্রিয়া আধুনিকায়ন—নিবন্ধিত মালিকদের জন্য উন্নত ক্ষতিপূরণ কাঠামো প্রণয়ন করেছে.</p>
+      </div>
+      <div class="card col-6">
+        <h3>ল্যান্ড ডেভেলপমেন্ট ট্যাক্স আইন, ২০২৩</h3>
+        <p class="muted">ভূমি উন্নয়ন কর আরোপ/পরিশোধের কাঠামো—কর রেকর্ড হালনাগাদ ও মালিকানার করদায় নিশ্চিতকরণে প্রযোজ্য.</p>
+      </div>
+      <div class="card col-6">
+        <h3>ল্যান্ড ক্রাইম প্রিভেনশন অ্যান্ড রেড্রেসাল অ্যাক্ট, ২০২৩</h3>
+        <p class="muted">ভূমি-সম্পর্কিত অপরাধ প্রতিরোধ ও প্রতিকার—জালিয়াতি, বেআইনি দখল, রেকর্ড বিকৃতি ইত্যাদির বিরুদ্ধে প্রক্রিয়াগত ব্যবস্থা.</p>
+      </div>
+    </div>
+
+    <div class="section-title" id="types">জমির ধরন 🌾</div>
+
+    <!-- Comparative table card -->
+    <div class="card">
+      <h3>কৃষি বনাম অকৃষি বনাম খাস জমি—তুলনামূলক টেবিল</h3>
+      <table>
+        <caption>জমির শ্রেণিবিভাগের পার্থক্য</caption>
+        <thead>
+          <tr>
+            <th>বিষয়</th>
+            <th>কৃষি</th>
+            <th>অকৃষি</th>
+            <th>খাস (সরকারি)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>প্রাথমিক ব্যবহার</td>
+            <td>চাষাবাদ/বাগান</td>
+            <td>আবাসিক/বাণিজ্যিক/শিল্প</td>
+            <td>সরকারের নিয়ন্ত্রিত/বণ্টনযোগ্য</td>
+          </tr>
+          <tr>
+            <td>আইনি প্রাসঙ্গিকতা</td>
+            <td>SAT Act 1950, Tenancy Rules</td>
+            <td>Non-Agricultural Tenancy Act 1949</td>
+            <td>বিভিন্ন নীতিমালা ও নির্দেশনা</td>
+          </tr>
+          <tr>
+            <td>বণ্টন/ব্যবস্থাপনা</td>
+            <td>প্রচলিত রেকর্ড ও কর</td>
+            <td>নিবন্ধন/নকশা/বিল্ডিং কোড</td>
+            <td>কৃষি/অকৃষি খাস জমি নীতি (১৯৯৫/১৯৮৭)</td>
+          </tr>
+          <tr>
+            <td>বিশেষ নোট</td>
+            <td>দীর্ঘ অকৃষি ব্যবহারে শ্রেণি পরিবর্তন</td>
+            <td>শহরাঞ্চলে উচ্চ মূল্য/কর</td>
+            <td>দরিদ্র/ভূমিহীনদের বণ্টন নীতিতে অগ্রাধিকার</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="note">খাস জমি ব্যবস্থাপনার গবেষণা/নীতির বিবর্তন কৃষি ও অকৃষি খাস জমির বণ্টনে নীতিগত জটিলতা ও বাস্তব চ্যালেঞ্জ তুলে ধরে.</p>
+      <p class="note">টেবিলে উল্লিখিত আইন/নিয়মাবলি ও নীতিমালা রিসোর্স পোর্টাল/আইন লাইব্রেরি থেকে সংকলিত.</p>
+    </div>
+
+    <div class="section-title" id="process">প্রক্রিয়া গাইড 📑</div>
+
+    <!-- Timeline cards -->
+    <div class="grid">
+      <div class="card col-6">
+        <h3>জমি রেজিস্ট্রেশন — ভিজ্যুয়াল টাইমলাইন</h3>
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-title">টাইটেল যাচাই</div>
+            <div class="t-desc">খতিয়ান/দলিল/কর রশিদ/মৌজা ম্যাপ মিলিয়ে মালিকানা যাচাই.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">স্ট্যাম্প/ফি পরিশোধ</div>
+            <div class="t-desc">সরকার নির্ধারিত হার অনুযায়ী স্ট্যাম্প ডিউটি ও রেজিস্ট্রেশন ফি প্রদান.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">সাব-রেজিস্ট্রি অফিসে এক্সিকিউশন</div>
+            <div class="t-desc">দলিল স্বাক্ষর/সাক্ষী/স্ক্যান ও এন্ট্রি সম্পন্ন করে রেকর্ড আপডেট.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">নিবন্ধন সনদ গ্রহণ</div>
+            <div class="t-desc">রেজিস্ট্রেশনের সনদ/কপি সংগ্রহ—পরবর্তী নামজারি/করদানে সহায়ক.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card col-6">
+        <h3>নামজারি/মিউটেশন — ভিজ্যুয়াল টাইমলাইন</h3>
+        <div class="timeline">
+          <div class="t-item">
+            <div class="t-title">ডকুমেন্ট প্রস্তুতি</div>
+            <div class="t-desc">ক্রয়/উত্তরাধিকার/হেবা অনুযায়ী দলিল, কর রশিদ, খতিয়ান, আবেদনপত্র প্রস্তুত.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">আবেদন জমা</div>
+            <div class="t-desc">উপজেলা ভূমি অফিস/AC (Land) অথবা সরকারী পোর্টালের মাধ্যমে আবেদন.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">যাচাই ও সাইট পরিদর্শন</div>
+            <div class="t-desc">ডকুমেন্ট ভেরিফিকেশন/লোকাল ইনকুয়্যারি/আপত্তি নিষ্পত্তি—সময় কেসভেদে ভিন্ন.</div>
+          </div>
+          <div class="t-item">
+            <div class="t-title">অনুমোদন ও রেকর্ড আপডেট</div>
+            <div class="t-desc">মিউটেশন খতিয়ান ইস্যু/লেজার আপডেট—কর, বিক্রয়, ব্যাংক লোনে অপরিহার্য.</div>
+          </div>
+        </div>
+        <p class="note">অনলাইন মিউটেশন সিস্টেম/সার্ভিস পোর্টাল ব্যবহারে প্রক্রিয়া সহজ হয়েছে—ডকুমেন্ট/ফি স্ট্যাটাস ট্যাকিং সুবিধা রয়েছে.</p>
+      </div>
+    </div>
+
+    <div class="section-title" id="glossary">শব্দকোষ 📘</div>
+
+    <!-- Glossary as cards -->
+    <div class="grid">
+      <div class="card col-4">
+        <h3>খতিয়ান (Khatian)</h3>
+        <p class="muted">রেকর্ড অফ রাইটস—ভূমির মালিকানা, দাগ/জমা, শ্রেণি ইত্যাদির সরকারি রেকর্ড; CS/RS/BS প্রভৃতি সংস্করণ প্রচলিত.</p>
+      </div>
+      <div class="card col-4">
+        <h3>পর্চা (Porcha)</h3>
+        <p class="muted">খতিয়ান/রেকর্ডের সার-সংক্ষেপ/প্রতি—মিউটেশন/কর পরিশোধ/বিক্রয়ের প্রক্রিয়ায় প্রয়োজনীয়.</p>
+      </div>
+      <div class="card col-4">
+        <h3>দলিল (Deed / Sale Deed)</h3>
+        <p class="muted">জমি কেনা-বেচার লিখিত চুক্তি।<br>
+
+                         রেজিস্ট্রেশন অফিসে নিবন্ধিত হতে হয়।<br>
+
+                         দলিল ছাড়া জমির মালিকানা বৈধ হয় না।</p>
+      </div>
+      <div class="card col-4">
+        <h3>খাজনা / ভূমি উন্নয়ন কর (Land Development Tax)</h3>
+        <p class="muted">জমির মালিককে প্রতি বছর সরকারকে যে কর দিতে হয়।<br>
+
+           এখন অনলাইনে (ldtax.gov.bd) পরিশোধ করা যায়।
+
+         </p>
+      </div>
+      <div class="card col-4">
+        <h3>দাগ নম্বর (Dag Number / Plot Number)</h3>
+        <p class="muted">জমির নির্দিষ্ট টুকরোকে চিহ্নিত করার জন্য দেওয়া নম্বর।<br>
+
+মৌজা ম্যাপে প্রতিটি জমির আলাদা দাগ নম্বর থাকে।</p>
+      </div>
+      <div class="card col-4">
+        <h3>মৌজা (Mouza)</h3>
+        <p class="muted">একটি নির্দিষ্ট ভৌগোলিক এলাকা বা গ্রাম, যেখানে জমির রেকর্ড রাখা হয়।<br>
+
+প্রতিটি মৌজার আলাদা মানচিত্র ও খতিয়ান থাকে।</p>
+      </div> 
+      <div class="card col-4">
+        <h3>স্ট্যাম্প ডিউটি (Stamp Duty) </h3>
+        <p class="muted">জমি কেনা-বেচার দলিল নিবন্ধনের সময় সরকারকে প্রদেয় ফি।
+
+             <br>সাধারণত জমির মূল্যের একটি নির্দিষ্ট শতাংশ।</p>
+      </div>
+      <div class="card col-4">
+        <h3>হোল্ডিং ট্যাক্স (Holding Tax)</h3>
+        <p class="muted">পৌরসভা বা সিটি কর্পোরেশন এলাকায় জমি/বাড়ির ওপর আরোপিত কর।</p>
+      </div>
+      <div class="card col-4"> 
+        <h3>ভূমি জরিপ (Land Survey)</h3>
+        <p class="muted">জমির সীমানা, পরিমাণ ও অবস্থান নির্ধারণের জন্য সরকারি কর্তৃপক্ষ দ্বারা পরিচালিত জরিপ।</p>
+      </div> 
+
+      <div class="card col-4"> 
+        <h3>অগ্রাধিকার অধিকার (Right of First Refusal)</h3>
+        <p class="muted">জমির অংশীদার বা প্রতিবেশীর অগ্রাধিকার অধিকার, যাতে বাইরের কারও কাছে জমি বিক্রি হলে তারা আগে কিনতে পারে।</p>
+      </div> 
+
+      <div class="card col-4"> 
+        <h3>অর্পিত সম্পত্তি (Vested Property)</h3>
+        <p class="muted">সরকারি কর্তৃপক্ষের অধীনে থাকা জমি, যা সাধারণত ভূমিহীনদের জন্য বরাদ্দ করা হয়।</p>
+      </div>
+
+      <div class="card col-4"> 
+        <h3>বালুমহাল ও জলমহাল (Sand & Water Bodies)</h3>
+        <p class="muted">নদী, খাল, বিল, হাওর, বালুমহাল ইত্যাদি সরকারি সম্পত্তি।
+
+                <br>ইজারা দিয়ে ব্যবহার বা আহরণ করা হয়।</p>
+      </div>
+
+      <div class="card col-4"> 
+        <h3>ভূমি অপরাধ (Land Crime)</h3>
+        <p class="muted">জাল দলিল, বেআইনি দখল, রেকর্ড বিকৃতি, প্রতারণা ইত্যাদি।
+
+          <br>২০২৩ সালের “ভূমি অপরাধ প্রতিরোধ ও প্রতিকার আইন” এ এসব অপরাধের শাস্তি নির্ধারিত।</p>
+      </div>
+
+      <div class="card col-4"> 
+        <h3>হুকুমদখল (Requisition of Property)</h3>
+        <p class="muted">সরকার জনস্বার্থে কোনো জমি সাময়িকভাবে দখল করতে পারে।
+
+<br>যেমন: রাস্তা, সেতু, সরকারি প্রকল্পের জন্য।
+
+<br>মালিক ক্ষতিপূরণ পান, তবে মালিকানা বদলায় না।</p>
+      </div>
+
+      <div class="card col-4">  
+        <h3>দাগ বিভাজন (Plot Sub-division) </h3>
+        <p class="muted">একটি দাগ নম্বরের জমি একাধিক মালিকের মধ্যে ভাগ হলে নতুন দাগ তৈরি হয়।
+
+<br>সাধারণত উত্তরাধিকার সূত্রে জমি ভাগ হলে হয়।</p>
+      </div>
+
+      <div class="card col-4"> 
+        <h3> </h3>
+        <p class="muted"></p>
+      </div>
+      <div class="card col-4">
+        <h3>মিউটেশন (নামজারি)</h3>
+        <p class="muted">মালিকানা পরিবর্তনের পর সরকারি রেকর্ডে নতুন মালিকের নাম হালনাগাদ করার প্রক্রিয়া—কর/বিক্রয়/ব্যাংক সুবিধায় অপরিহার্য.</p>
+      </div>
+      <div class="card col-4">
+        <h3>ডুপ্লিকেট কার্বন রসিদ (DCR)</h3>
+        <p class="muted">রেজিস্ট্রেশন/কর/প্রসিডিউরের অর্থপ্রদান প্রমাণ—মিউটেশন ফাইলে সাধারণত শামিল থাকে.</p>
+      </div>
+      <div class="card col-4">
+        <h3>খাস জমি (Khas Land)</h3>
+        <p class="muted">সরকারি মালিকানাধীন জমি—কৃষি/অকৃষি হিসেবে নীতিমালা অনুযায়ী বণ্টন/ব্যবস্থাপনা হয়; দরিদ্র/ভূমিহীনদের অগ্রাধিকার নীতি উল্লেখযোগ্য.</p>
+      </div>
+      <div class="card col-4">
+        <h3>বায়া দলিল (Sale Deed)</h3>
+        <p class="muted">ক্রয়-বিক্রয় নিবন্ধিত দলিল—টাইটেল প্রমাণের জন্য টাইটেল চেইনে প্রধান নথি.</p>
+      </div>
+    </div>
+
+    <div class="section-title" id="calculator">হিসাব ক্যালকুলেটর 🧾</div>
+
+    <div class="card">
+      <p class="muted">বলপার্ক কনভার্সন: ১ ডেসিমাল = ৪৩৫.৬ বর্গফুট; ১ কাঠা ≈ ১.৬৫ ডেসিমাল; ১ বিঘা ≈ ৩৩ ডেসিমাল; ১ একর = ১০০ ডেসিমাল—এলাকাভেদে ভিন্নতা থাকতে পারে, তাই কাস্টম মান এডিটযোগ্য রাখা হয়েছে.</p>
+      <div class="hr"></div>
+
+      <div class="calc">
+        <div class="field col-6">
+          <label>এলাকার পরিমাণ</label>
+          <input type="number" step="0.0001" id="areaValue" class="input" value="10">
+        </div>
+        <div class="field col-6">
+          <label>ইউনিট</label>
+          <select id="areaUnit">
+            <option value="decimal">ডেসিমাল</option>
+            <option value="katha">কাঠা</option>
+            <option value="bigha">বিঘা</option>
+            <option value="acre">একর</option>
+            <option value="sqft">বর্গফুট</option>
+            <option value="sqm">বর্গমিটার</option>
+          </select>
+        </div>
+
+        <div class="field col-6">
+          <label>প্রতি ইউনিট দাম (টাকা)</label>
+          <input type="number" step="1" id="unitPrice" class="input" value="500000">
+          <div class="note">ইউনিটটি উপরের নির্বাচিত ইউনিটেরই (যেমন প্রতি কাঠা বা প্রতি ডেসিমাল)</div>
+        </div>
+        <div class="field col-6">
+          <label>ফি সেটিংস প্রিসেট</label>
+          <select id="feePreset">
+            <option value="city">সিটি কর্পোরেশন/ক্যান্টনমেন্ট</option>
+            <option value="others">অন্যান্য এলাকা</option>
+          </select>
+        </div>
+
+        <div class="field col-6">
+          <label>স্ট্যাম্প ডিউটি (%)</label>
+          <input type="number" step="0.01" id="stampPct" class="input" value="1.5">
+        </div>
+        <div class="field col-6">
+          <label>রেজিস্ট্রেশন ফি (%)</label>
+          <input type="number" step="0.01" id="regPct" class="input" value="1">
+        </div>
+
+        <div class="field col-6">
+          <label>লোকাল গভার্নমেন্ট ট্যাক্স (%)</label>
+          <input type="number" step="0.01" id="localPct" class="input" value="2">
+          <div class="note">সাধারণ বলপার্ক—লোকেশনভেদে প্রকৃত হার আলাদা হতে পারে; প্রয়োজনে কাস্টমাইজ করুন.</div>
+        </div>
+        <div class="field col-6">
+          <label>ডেভেলপার/ল্যান্ড কোম্পানি ট্রান্সফার?</label>
+          <select id="vatCase">
+            <option value="no">না</option>
+            <option value="yes">হ্যাঁ (ভ্যাট ২% ধরুন)</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <button class="btn col-6" id="calcBtn">হিসাব করুন</button>
+          <button class="btn ghost col-6" id="resetBtn">রিসেট</button>
+        </div>
+
+        <div class="result" id="result" style="display:none;">
+          <h4>ফলাফল</h4>
+          <div class="grid-2">
+            <div>
+              <div class="tag">স্ট্যান্ডার্ডাইজড ইউনিট</div>
+              <div id="convOut"></div>
+            </div>
+            <div>
+              <div class="tag">মোট মূল্য (আনুমানিক)</div>
+              <div id="valueOut"></div>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="grid-2">
+            <div>
+              <div class="tag">স্ট্যাম্প ডিউটি</div>
+              <div id="stampOut"></div>
+            </div>
+            <div>
+              <div class="tag">রেজিস্ট্রেশন ফি</div>
+              <div id="regOut"></div>
+            </div>
+          </div>
+          <div class="grid-2" style="margin-top:8px">
+            <div>
+              <div class="tag">লোকাল ট্যাক্স</div>
+              <div id="localOut"></div>
+            </div>
+            <div>
+              <div class="tag">ভ্যাট (যদি প্রযোজ্য)</div>
+              <div id="vatOut"></div>
+            </div>
+          </div>
+          <div class="hr"></div>
+          <div class="grid-2">
+            <div>
+              <div class="tag">মোট আনুমানিক ফি</div>
+              <div id="feesOut"></div>
+            </div>
+            <div>
+              <div class="tag">মোট (মূল্য + ফি)</div>
+              <div id="grandOut"></div>
+            </div>
+          </div>
+          <p class="note">হার/রেট লোকেশন/কেসভেদে আলাদা—সর্বশেষ সরকারী হার যাচাই করুন.</p>
+        </div>
+
+        <div class="hr"></div>
+        <h4 style="margin:6px 0 10px">ইউনিট কনভার্টার (কাস্টম মান এডিটযোগ্য)</h4>
+        <div class="row" style="margin-top:8px">
+          <div class="field col-3">
+            <label>১ ডেসিমাল = বর্গফুট</label>
+            <input type="number" step="0.1" id="CUSTOM_DECIMAL_SQFT" class="input" value="435.6">
+          </div>
+          <div class="field col-3">
+            <label>১ কাঠা = ডেসিমাল</label>
+            <input type="number" step="0.01" id="CUSTOM_KATHA_DECIMAL" class="input" value="1.65">
+          </div>
+          <div class="field col-3">
+            <label>১ বিঘা = ডেসিমাল</label>
+            <input type="number" step="0.1" id="CUSTOM_BIGHA_DECIMAL" class="input" value="33">
+          </div>
+          <div class="field col-3">
+            <label>১ একর = ডেসিমাল</label>
+            <input type="number" step="0.1" id="CUSTOM_ACRE_DECIMAL" class="input" value="100">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title" id="awareness">সচেতনতা 🔒</div>
+
+    <div class="grid">
+      <div class="card col-4">
+        <h3>ভুল/প্রতারণা থেকে বাঁচার উপায়</h3>
+        <ul class="list">
+          <li><b>টাইটেল ম্যাচিং:</b> বিক্রেতার নাম সরকারি রেকর্ডে মেলে কি না—খতিয়ান/দলিল/ট্যাক্সে মিলিয়ে নিন.</li>
+          <li><b>আন্ডার-ভ্যালুয়েশন এড়িয়ে চলুন:</b> রেজিস্ট্রিতে কম মূল্য দেখিয়ে পরবর্তী আইনি জটিলতা/কর সমস্যার ঝুঁকি.</li>
+          <li><b>শ্রেণি পরিবর্তন জালিয়াতি:</b> ভুল শ্রেণি দেখিয়ে রেজিস্ট্রি/দখল—খতিয়ান/ব্যবহার যাচাই করুন.</li>
+          <li><b>নামজারি সম্পন্ন করুন:</b> নিবন্ধনের পর মিউটেশন না করলে মালিকানা/কর/বিক্রয়ে সমস্যা হয়.</li>
+          <li><b>ডকুমেন্ট চেইন:</b> বায়া দলিল/খতিয়ান/কর রশিদ দিয়ে টাইটেল চেইন পরিষ্কার রাখুন.</li>
+        </ul>
+      </div>
+      <div class="card col-4">
+        <h3>কেন জ্ঞান জরুরি?</h3>
+        <p class="muted">জমি-সম্পর্কিত অপরাধ/বিতর্কে নীতিমালা/নিবন্ধন/মিউটেশন বোঝা ও সচেতনতা বাড়ানো—অধিকার সুরক্ষায় কার্যকর.</p>
+      </div>
+    </div>
+
+    <div class="section-title" id="faq">FAQ ❓</div>
+
+    <div class="card">
+      <div class="accordion">
+        <details class="acc">
+          <summary><b>নামজারি না করলে কী হয়?</b></summary>
+          <div class="content">সরকারি রেকর্ডে মালিকানা আপডেট না থাকলে করদান/পরবর্তী হস্তান্তর/লোন ইত্যাদিতে জটিলতা হয়; নামজারি অপরিহার্য.</div>
+        </details>
+        <details class="acc">
+          <summary><b>রেজিস্ট্রেশনে কোন ফি লাগে?</b></summary>
+          <div class="content">স্ট্যাম্প ডিউটি, রেজিস্ট্রেশন ফি, লোকাল ট্যাক্স, বিশেষ ক্ষেত্রে ভ্যাট—হার লোকেশন/কেসভেদে ভিন্ন হতে পারে.</div>
+        </details>
+        <details class="acc">
+          <summary><b>খাস জমি কিভাবে বণ্টিত হয়?</b></summary>
+          <div class="content">নীতিমালা অনুযায়ী কৃষি/অকৃষি খাস জমি দরিদ্র/ভূমিহীনদের অগ্রাধিকার দিয়ে বণ্টন—কমিটি/যাচাই প্রক্রিয়ার মাধ্যমে.</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="section-title" id="updates">আপডেট 📰</div>
+
+    <div class="grid">
+      <div class="card col-12">
+        <h3>সাম্প্রতিক দৃষ্টিভঙ্গি/আইনি আপডেট</h3>
+        <p class="muted">রেজিস্ট্রেশন রুলস (২০১৪/২০২৫ সংশোধন), ল্যান্ড ডেভেলপমেন্ট ট্যাক্স অ্যাক্ট ২০২৩, ল্যান্ড ক্রাইম প্রিভেনশন অ্যান্ড রেড্রেসাল রুলস ২০২৪—প্রক্রিয়া স্বচ্ছতা ও অপরাধ প্রতিরোধে সহায়ক.</p>
+        <p class="muted">জমি-বিতর্কের সংখ্যা ও জটিলতা কমাতে রেকর্ড/মিউটেশন/নিবন্ধন প্রক্রিয়ায় ধারাবাহিক উন্নয়ন প্রয়োজন—নীতিগত গবেষণা/বিশ্লেষণে এ চ্যালেঞ্জ প্রাধান্য পেয়েছে.</p>
+      </div>
+    </div>
+</div>
+
+  <script>
+    // Tabs + smooth scroll
+    const tabs = document.querySelectorAll('.tab');
+    const sectionMap = {
+      laws: '#laws',
+      types: '#types',
+      process: '#process',
+      glossary: '#glossary',
+      calculator: '#calculator',
+      awareness: '#awareness',
+      faq: '#faq',
+      updates: '#updates'
+    };
+    tabs.forEach(t=>{
+      t.addEventListener('click', ()=>{
+        tabs.forEach(x=>x.classList.remove('active'));
+        t.classList.add('active');
+        const sel = sectionMap[t.dataset.target];
+        if(sel){
+          document.querySelector(sel).scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+
+    // Fee preset toggle
+    const feePreset = document.getElementById('feePreset');
+    const localPct = document.getElementById('localPct');
+    feePreset.addEventListener('change', ()=>{
+      if(feePreset.value === 'city') localPct.value = 2;
+      else localPct.value = 3;
+    });
+
+    // Calculator core
+    const areaValue = document.getElementById('areaValue');
+    const areaUnit = document.getElementById('areaUnit');
+    const unitPrice = document.getElementById('unitPrice');
+    const stampPct = document.getElementById('stampPct');
+    const regPct = document.getElementById('regPct');
+    const vatCase = document.getElementById('vatCase');
+
+    const DEC_SQFT = document.getElementById('CUSTOM_DECIMAL_SQFT');
+    const KATHA_DEC = document.getElementById('CUSTOM_KATHA_DECIMAL');
+    const BIGHA_DEC = document.getElementById('CUSTOM_BIGHA_DECIMAL');
+    const ACRE_DEC  = document.getElementById('CUSTOM_ACRE_DECIMAL');
+
+    const calcBtn = document.getElementById('calcBtn');
+    const resetBtn = document.getElementById('resetBtn');
+
+    const result = document.getElementById('result');
+    const convOut = document.getElementById('convOut');
+    const valueOut = document.getElementById('valueOut');
+    const stampOut = document.getElementById('stampOut');
+    const regOut = document.getElementById('regOut');
+    const localOut = document.getElementById('localOut');
+    const vatOut = document.getElementById('vatOut');
+    const feesOut = document.getElementById('feesOut');
+    const grandOut= document.getElementById('grandOut');
+
+    function toDecimal(amount, unit){
+      const decSqft = parseFloat(DEC_SQFT.value) || 435.6;
+      const kathaDec = parseFloat(KATHA_DEC.value) || 1.65;
+      const bighaDec = parseFloat(BIGHA_DEC.value) || 33;
+      const acreDec  = parseFloat(ACRE_DEC.value)  || 100;
+
+      switch(unit){
+        case 'decimal': return amount;
+        case 'katha':   return amount * kathaDec;
+        case 'bigha':   return amount * bighaDec;
+        case 'acre':    return amount * acreDec;
+        case 'sqft':    return amount / decSqft;
+        case 'sqm':     return (amount * 10.7639) / decSqft; // sqm->sqft->decimal
+        default:        return amount;
+      }
+    }
+    function fromDecimal(decimals){
+      const decSqft = parseFloat(DEC_SQFT.value) || 435.6;
+      const kathaDec = parseFloat(KATHA_DEC.value) || 1.65;
+      const bighaDec = parseFloat(BIGHA_DEC.value) || 33;
+      const acreDec  = parseFloat(ACRE_DEC.value)  || 100;
+      const sqft = decimals * decSqft;
+      const katha = decimals / kathaDec;
+      const bigha = decimals / bighaDec;
+      const acre  = decimals / acreDec;
+      return {decimals, sqft, katha, bigha, acre};
+    }
+    function money(n){
+      if(!isFinite(n)) return '—';
+      return new Intl.NumberFormat('bn-BD', {maximumFractionDigits:2}).format(n);
+    }
+
+    calcBtn.addEventListener('click', ()=>{
+      const A = parseFloat(areaValue.value);
+      const U = areaUnit.value;
+      const P = parseFloat(unitPrice.value);
+      const stamp = (parseFloat(stampPct.value) || 0)/100;
+      const reg   = (parseFloat(regPct.value) || 0)/100;
+      const local = (parseFloat(localPct.value) || 0)/100;
+      const vatFlag = (vatCase.value === 'yes');
+
+      if(!(A>0) || !(P>0)){
+        alert('এলাকা ও প্রতি ইউনিট দাম দিন');
+        return;
+      }
+
+      const d = toDecimal(A,U);
+      const conv = fromDecimal(d);
+
+      // Total value based on selected unit price
+      let totalValue = A * P;
+
+      const stampFee = totalValue * stamp;
+      const regFee   = totalValue * reg;
+      const localFee = totalValue * local;
+      const vatFee   = vatFlag ? totalValue * 0.02 : 0;
+
+      const totalFees = stampFee + regFee + localFee + vatFee;
+      const grand = totalValue + totalFees;
+
+      result.style.display = 'block';
+      convOut.innerHTML =
+        `${money(conv.decimals)} ডেসিমাল · ${money(conv.katha)} কাঠা · ${money(conv.bigha)} বিঘা · ${money(conv.acre)} একর · ${money(conv.sqft)} বর্গফুট`;
+      valueOut.innerHTML = `৳ ${money(totalValue)}`;
+      stampOut.innerHTML = `৳ ${money(stampFee)}`;
+      regOut.innerHTML   = `৳ ${money(regFee)}`;
+      localOut.innerHTML = `৳ ${money(localFee)}`;
+      vatOut.innerHTML   = vatFlag ? `৳ ${money(vatFee)}` : 'প্রযোজ্য নয়';
+      feesOut.innerHTML  = `৳ ${money(totalFees)}`;
+      grandOut.innerHTML = `৳ ${money(grand)}`;
+    });
+
+    resetBtn.addEventListener('click', ()=>{
+      areaValue.value = 10;
+      areaUnit.value = 'decimal';
+      unitPrice.value = 500000;
+      feePreset.value = 'city'; localPct.value = 2;
+      stampPct.value = 1.5; regPct.value = 1;
+      vatCase.value = 'no';
+      DEC_SQFT.value = 435.6; KATHA_DEC.value = 1.65; BIGHA_DEC.value = 33; ACRE_DEC.value = 100;
+      result.style.display = 'none';
+    });
+
+    // Scroll reveal: reveal .card elements as they enter viewport with a small stagger
+    (function(){
+      if(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const cards = Array.from(document.querySelectorAll('.card'));
+      if(!('IntersectionObserver' in window)){
+        // fallback: show all
+        cards.forEach(c=>c.classList.add('visible'));
+        return;
+      }
+      let idx = 0;
+      const io = new IntersectionObserver((entries)=>{
+        entries.forEach(e=>{
+          if(e.isIntersecting){
+            const el = e.target;
+            // stagger based on index among currently unseen cards (slower feel)
+            const base = 60; // base delay to make the first card feel slightly delayed
+            const step = 140; // per-item increment
+            const delay = base + (idx % 6) * step; // up to ~900ms extra delay
+            el.style.transitionDelay = delay + 'ms';
+            el.classList.add('visible');
+            io.unobserve(el);
+            idx++;
+          }
+        });
+      }, {root: null, rootMargin: '0px 0px -8% 0px', threshold: 0.08});
+
+      cards.forEach(c=>{
+        // ensure the inline delay is cleared when element becomes visible later
+        c.style.transitionDelay = '0ms';
+        io.observe(c);
+      });
+    })();
+  </script>
+</body>
+</html>
